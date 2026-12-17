@@ -61,3 +61,60 @@
     },
     2: {
       name: "THE LOST COVE",
+      total: 5,
+      objective: "Find 5 clues and unlock the treasure",
+      start: { x: 117, y: 303 },
+      clues: [
+        { x: 273, y: 166, name: "Salt-stained journal", detail: "The last page mentions a crescent moon." },
+        { x: 433, y: 420, name: "Brass token", detail: "A tiny palm is stamped on the token." },
+        { x: 583, y: 172, name: "Glass bottle note", detail: "The message reads: east of the old bridge." },
+        { x: 705, y: 385, name: "Pearl pendant", detail: "It glows faintly in the shade." },
+        { x: 762, y: 264, name: "Golden compass", detail: "The compass points straight to the chest." }
+      ],
+      exit: { x: 840, y: 306, radius: 52, name: "Sealed treasure chest" },
+      obstacles: [
+        { x: 206, y: 211, r: 27, type: "tree" }, { x: 355, y: 328, r: 19, type: "rock" },
+        { x: 480, y: 183, r: 25, type: "tree" }, { x: 546, y: 370, r: 18, type: "rock" },
+        { x: 662, y: 244, r: 23, type: "tree" }, { x: 728, y: 442, r: 20, type: "rock" },
+        { x: 299, y: 439, r: 19, type: "rock" }
+      ]
+    }
+  };
+
+  function showModal(screen, config) {
+    state.screen = screen;
+    modalLayer.classList.remove("hidden");
+    modalTitle.innerHTML = config.title;
+    modalKicker.textContent = config.kicker || "";
+    modalCopy.innerHTML = config.copy || "";
+    modalFootnote.textContent = config.footnote || "";
+    modalButtons.replaceChildren();
+    (config.buttons || []).forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `action-button${item.secondary ? " secondary" : ""}`;
+      button.textContent = item.label;
+      button.addEventListener("click", item.action);
+      modalButtons.append(button);
+    });
+  }
+
+  function hideModal() {
+    modalLayer.classList.add("hidden");
+    state.screen = "playing";
+    canvas.focus({ preventScroll: true });
+  }
+
+  function showStart() {
+    showModal("start", {
+      kicker: "A NEW EXPEDITION",
+      title: "ISLAND<br><em>MYSTERY</em>",
+      copy: "A forgotten island. Three lost clues. One secret waiting beneath the palms.",
+      footnote: "A little curiosity goes a long way.",
+      buttons: [
+        { label: "START EXPLORING", action: () => { beginGame(); } },
+        { label: "HOW TO PLAY", secondary: true, action: showInstructions }
+      ]
+    });
+  }
+
