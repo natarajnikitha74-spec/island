@@ -141,3 +141,70 @@ canvas { display: block; width: 100%; height: 100%; }
   font-size: 12px;
   text-align: center;
   pointer-events: none;
+  transition: .22s ease;
+}
+.toast.visible { transform: translate(-50%, 0); opacity: 1; }
+.interaction-prompt {
+  position: absolute;
+  z-index: 2;
+  bottom: 17px;
+  left: 50%;
+  padding: 8px 13px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(221, 242, 207, .2);
+  border-radius: 8px;
+  background: rgba(8, 42, 45, .83);
+  color: #eef4d9;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+.interaction-prompt.visible { opacity: 1; }
+
+.modal-layer {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4, 29, 34, .48);
+  backdrop-filter: blur(3px);
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.modal-layer.hidden { visibility: hidden; opacity: 0; }
+.modal-card {
+  width: min(430px, 100%);
+  padding: 38px 42px 30px;
+  border: 1px solid rgba(207, 237, 195, .3);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(55, 116, 92, .35), transparent 54%),
+    rgba(8, 42, 49, .96);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .38);
+  text-align: center;
+  animation: rise .35s ease both;
+}
+.modal-kicker { color: var(--gold); }
+.modal-card h1 {
+  margin: 13px 0 12px;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: clamp(36px, 7vw, 54px);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: .03em;
+}
+.modal-card h1 em { color: var(--mint); font-weight: 400; }
+.modal-card p {
+  margin: 0 auto 22px;
+  max-width: 330px;
+  color: #b2c9bd;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.modal-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.action-button {
+  min-width: 130px;
+  padding: 12px 18px;
+  border: 1px solid #f5ca7c;
