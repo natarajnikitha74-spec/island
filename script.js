@@ -342,3 +342,124 @@
     state.time += dt;
     if (state.screen !== "playing") return;
     movePlayer(dt);
+    if (state.level === 2) {
+      state.remaining -= dt;
+      if (state.remaining <= 0) {
+        state.remaining = 0;
+        refreshHud();
+        showModal("gameOver", {
+          kicker: "THE TIDE HAS TURNED",
+          title: "TIME<br><em>RAN OUT</em>",
+          copy: `The treasure remains hidden beneath the Lost Cove.<br><br><strong>Score: ${state.score}</strong>`,
+          footnote: "The island will be here when you're ready to try again.",
+          buttons: [{ label: "RESTART EXPEDITION", action: () => beginGame(false) }]
+        });
+        return;
+      }
+    }
+    for (const platform of state.platforms) {
+      platform.x = platform.baseX + Math.sin(state.time * platform.speed + platform.phase) * platform.range;
+      platform.y = platform.baseY + Math.cos(state.time * platform.speed * .7 + platform.phase) * 7;
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const particle = state.particles[i];
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      particle.vy += 48 * dt;
+      particle.life -= dt;
+      if (particle.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.effects.length - 1; i >= 0; i--) {
+      state.effects[i].life -= dt;
+      if (state.effects[i].life <= 0) state.effects.splice(i, 1);
+    }
+    refreshHud();
+    updatePrompt();
+  }
+
+  function updatePrompt() {
+    if (state.screen !== "playing") {
+      prompt.classList.remove("visible");
+      return;
+    }
+    const target = nearestTarget();
+    if (!target || target.distance > 57) {
+      prompt.classList.remove("visible");
+      return;
+    }
+    let text;
+    if (target.kind === "clue") text = `E &nbsp; Collect ${target.item.name}`;
+    else if (!state.clues.every((clue) => clue.found)) text = `SPACE &nbsp; ${target.item.name} is locked`;
+    else text = `E &nbsp; ${state.level === 1 ? "Enter the cave" : "Open the treasure chest"}`;
+    prompt.innerHTML = text;
+    prompt.classList.add("visible");
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, WORLD.width, WORLD.height);
+    drawWater();
+    drawIsland();
+    drawDecor();
+    drawPlatforms();
+    drawExit();
+    drawClues();
+    drawParticles();
+    drawPlayer();
+    drawCompass();
+  }
+
+  function drawWater() {
+    const gradient = ctx.createLinearGradient(0, 0, 960, 600);
+    gradient.addColorStop(0, "#17818a");
+    gradient.addColorStop(.52, "#1a8990");
+    gradient.addColorStop(1, "#116d7a");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 960, 600);
+    for (let i = 0; i < 38; i++) {
+      const x = (i * 127 + Math.sin(state.time * .5 + i) * 24) % 960;
+      const y = (i * 83 + Math.cos(state.time * .4 + i * 2) * 18) % 600;
+      ctx.globalAlpha = .12 + (Math.sin(state.time * 1.1 + i) + 1) * .07;
+      ctx.strokeStyle = "#b9ebd2";
+      ctx.lineWidth = i % 4 === 0 ? 2 : 1;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 13 + (i % 5) * 3, 3, -.12, .1, Math.PI - .1);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    drawCloud(125 + Math.sin(state.time * .08) * 16, 72, .72);
+    drawCloud(746 + Math.sin(state.time * .06 + 2) * 19, 83, .55);
+  }
+
+  function drawCloud(x, y, scale) {
+    ctx.save();
+    ctx.globalAlpha = .12;
+    ctx.fillStyle = "#eff6d3";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 45 * scale, 8 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 15 * scale, y - 4 * scale, 18 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 5 * scale, y - 7 * scale, 22 * scale, 13 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIsland() {
+    ctx.save();
+    ctx.shadowColor = "rgba(7, 45, 37, .35)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = "#d5b779";
+    ctx.beginPath();
+    ctx.moveTo(64, 230);
+    ctx.bezierCurveTo(93, 127, 220, 91, 337, 105);
+    ctx.bezierCurveTo(464, 64, 587, 102, 683, 91);
+    ctx.bezierCurveTo(811, 76, 900, 167, 910, 262);
+    ctx.bezierCurveTo(942, 374, 853, 473, 743, 490);
+    ctx.bezierCurveTo(625, 529, 519, 484, 413, 504);
+    ctx.bezierCurveTo(285, 538, 153, 492, 89, 419);
+    ctx.bezierCurveTo(41, 363, 35, 286, 64, 230);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#69a65f";
+    ctx.beginPath();
+    ctx.moveTo(85, 230);
