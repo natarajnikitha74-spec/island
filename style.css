@@ -56,3 +56,50 @@ button { font: inherit; }
 .icon-button {
   width: 34px;
   height: 34px;
+  color: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(17, 58, 66, .72);
+  cursor: pointer;
+  transition: .2s ease;
+}
+.icon-button:hover, .small-button:hover { border-color: rgba(183, 229, 196, .6); background: #174b51; }
+
+.hud {
+  gap: 1px;
+  min-height: 70px;
+  padding: 7px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(11, 46, 55, .88);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .12);
+}
+.hud-card {
+  min-width: 106px;
+  padding: 7px 15px;
+  border-right: 1px solid var(--line);
+}
+.hud-label { display: block; margin-bottom: 5px; color: #85aaa0; }
+.hud-card strong { color: #e5f1e4; font-size: 15px; font-weight: 700; }
+.level-card strong { color: var(--gold); font-size: 13px; }
+.clue-card strong { color: var(--mint); }
+.hud-muted { color: #78978f; font-weight: 400; }
+.objective-card { flex: 1; min-width: 150px; border-right: 0; }
+.objective-card strong { font-size: 12px; font-weight: 500; }
+.timer-card { min-width: 98px; }
+.timer-card strong { color: var(--gold); font-variant-numeric: tabular-nums; }
+.timer-card.urgent strong { color: #ff9a79; animation: pulse 1s infinite; }
+.hud-actions { gap: 7px; padding: 0 6px; }
+.small-button {
+  height: 34px;
+  padding: 0 11px;
+  color: #d3e6dc;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #123b44;
+  cursor: pointer;
+  font-size: 12px;
+  transition: .2s ease;
+}
+.small-button span { margin-left: 4px; font-size: 10px; }
