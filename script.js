@@ -778,3 +778,148 @@
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + width, y, x + width, y + height, r);
     ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(canvas.width / WORLD.width, 0, 0, canvas.height / WORLD.height, 0, 0);
+    draw();
+  }
+
+  function setSound(on) {
+    state.soundOn = on;
+    document.getElementById("sound-button").textContent = on ? "♫" : "♪";
+    document.getElementById("sound-button").setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
+    if (on) startMusic();
+    else if (state.audio) {
+      state.audio.musicGain.gain.setTargetAtTime(0, state.audio.context.currentTime, .15);
+    }
+  }
+
+  function startMusic() {
+    if (!state.audio) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) {
+        notify("Audio is not supported in this browser.");
+        state.soundOn = false;
+        return;
+      }
+      const context = new AudioContext();
+      const gain = context.createGain();
+      gain.gain.value = .025;
+      gain.connect(context.destination);
+      const first = context.createOscillator();
+      const second = context.createOscillator();
+      first.type = "sine"; first.frequency.value = 110;
+      second.type = "sine"; second.frequency.value = 164.81;
+      const secondGain = context.createGain(); secondGain.gain.value = .36;
+      first.connect(gain); second.connect(secondGain); secondGain.connect(gain);
+      first.start(); second.start();
+      state.audio = { context, musicGain: gain, notes: [first, second] };
+    }
+    state.audio.context.resume();
+    state.audio.musicGain.gain.setTargetAtTime(.025, state.audio.context.currentTime, .3);
+  }
+
+  function playSound(kind) {
+    if (!state.soundOn || !state.audio) return;
+    const { context } = state.audio;
+    const notes = kind === "collect" ? [660, 880] :
+      kind === "unlock" ? [392, 523, 784] :
+      kind === "discover" ? [440, 554] :
+      kind === "locked" ? [180, 145] : [330, 440, 550];
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = context.currentTime + index * .085;
+      oscillator.type = kind === "locked" ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(.09, start + .018);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + .22);
+      oscillator.connect(gain); gain.connect(context.destination);
+      oscillator.start(start); oscillator.stop(start + .24);
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
+    if (key === "escape" && state.screen === "paused") {
+      hideModal();
+      return;
+    }
+    if (key === "escape" && state.screen === "playing") {
+      showModal("paused", {
+        kicker: "TAKE A BREATHER",
+        title: "EXPEDITION<br><em>PAUSED</em>",
+        copy: "The island can wait. Your progress is safe.",
+        footnote: "Press Escape again or choose resume to continue.",
+        buttons: [
+          { label: "RESUME", action: hideModal },
+          { label: "HOW TO PLAY", secondary: true, action: () => showInstructions("playing") }
+        ]
+      });
+      return;
+    }
+    if (state.screen !== "playing") return;
+    if ((key === "e" || key === " ") && !event.repeat) {
+      if (key === "e") interact();
+      else investigate();
+    }
+    keys.add(key);
+  });
+  document.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => keys.clear());
+  document.getElementById("pause-button").addEventListener("click", () => {
+    if (state.screen === "playing") {
+      showModal("paused", {
+        kicker: "TAKE A BREATHER",
+        title: "EXPEDITION<br><em>PAUSED</em>",
+        copy: "The island can wait. Your progress is safe.",
+        footnote: "Your expedition timer is paused too.",
+        buttons: [{ label: "RESUME", action: hideModal }, { label: "HOW TO PLAY", secondary: true, action: () => showInstructions("playing") }]
+      });
+    } else if (state.screen === "paused") hideModal();
+  });
+  document.getElementById("restart-button").addEventListener("click", () => {
+    if (state.screen === "playing" || state.screen === "paused" || state.screen === "gameOver") {
+      showModal("restartConfirm", {
+        kicker: "START FRESH?",
+        title: "RESTART<br><em>EXPEDITION</em>",
+        copy: "Your current progress and score will be reset.",
+        footnote: "Are you sure you want to head back to shore?",
+        buttons: [
+          { label: "YES, RESTART", action: () => beginGame(false) },
+          { label: "KEEP PLAYING", secondary: true, action: () => {
+            if (state.level === 1 && state.clues.length === 0) showStart();
+            else hideModal();
+          } }
+        ]
+      });
+    } else {
+      beginGame(false);
+    }
+  });
+  document.getElementById("sound-button").addEventListener("click", () => setSound(!state.soundOn));
+  window.addEventListener("resize", resizeCanvas);
+
+  function gameLoop(timestamp) {
+    const dt = Math.min((timestamp - (state.lastFrame || timestamp)) / 1000, .04);
+    state.lastFrame = timestamp;
+    update(dt);
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  refreshHud();
+  resizeCanvas();
+  showStart();
+  requestAnimationFrame(gameLoop);
+})();
