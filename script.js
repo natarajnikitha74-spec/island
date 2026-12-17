@@ -228,3 +228,117 @@
     } else if (state.clues.every((clue) => clue.found)) {
       notify(state.level === 1 ? "The cave is open. Press E to enter!" : "The chest is unsealed. Press E to claim the treasure!");
     } else {
+      const remaining = state.clues.filter((clue) => !clue.found).length;
+      notify(`${target.item.name} is sealed. ${remaining} clue${remaining === 1 ? "" : "s"} still missing.`);
+    }
+  }
+
+  function interact() {
+    const target = nearestTarget();
+    if (!target || target.distance > 57) {
+      notify("Move closer to investigate.");
+      return;
+    }
+    if (target.kind === "clue") {
+      target.item.found = true;
+      const position = cluePosition(target.item);
+      state.score += 100;
+      burst(position.x, position.y, "#ffe09a", 19);
+      state.effects.push({ x: position.x, y: position.y, life: .9, maxLife: .9, type: "collect" });
+      notify(`Clue found: ${target.item.name}  ·  +100 points`);
+      playSound("collect");
+      refreshHud();
+      if (state.clues.every((clue) => clue.found)) {
+        state.score += 100;
+        burst(target.position.x, target.position.y, "#b9edc9", 28);
+        notify("All clues found! The hidden location is revealed.");
+        playSound("unlock");
+      }
+      return;
+    }
+    if (!state.clues.every((clue) => clue.found)) {
+      notify(`Still locked — find all ${levels[state.level].total} clues first.`);
+      playSound("locked");
+      return;
+    }
+    state.score += 200;
+    playSound("unlock");
+    if (state.level === 1) {
+      showModal("levelComplete", {
+        kicker: "EXPEDITION COMPLETE",
+        title: "THE CAVE<br><em>IS OPEN</em>",
+        copy: `You followed every clue to the hidden entrance.<br><br><strong>Current score: ${state.score}</strong>`,
+        footnote: "A deeper mystery waits on the far side of the island.",
+        buttons: [{ label: "ENTER THE LOST COVE", action: startLevelTwo }]
+      });
+    } else {
+      const timeBonus = Math.ceil(state.remaining) * 5;
+      state.score += timeBonus;
+      showModal("victory", {
+        kicker: "THE ISLAND'S SECRET IS YOURS",
+        title: "MYSTERY<br><em>SOLVED!</em>",
+        copy: `You uncovered the lost treasure with ${Math.ceil(state.remaining)} seconds to spare.<br><br><strong>Final score: ${state.score}</strong> <span class="bonus-copy">(+${timeBonus} time bonus)</span>`,
+        footnote: "Your name will be remembered in the field journal.",
+        buttons: [{ label: "PLAY AGAIN", action: () => beginGame(false) }]
+      });
+    }
+    refreshHud();
+  }
+
+  function startLevelTwo() {
+    state.remaining = 90;
+    loadLevel(2);
+    hideModal();
+    notify("Lost Cove — 90 seconds. Find the five clues!");
+  }
+
+  function burst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 25 + Math.random() * 95;
+      state.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .45 + Math.random() * .55, maxLife: .9, color, size: 2 + Math.random() * 3 });
+    }
+  }
+
+  function movePlayer(dt) {
+    let dx = 0;
+    let dy = 0;
+    if (keys.has("arrowleft") || keys.has("a")) dx--;
+    if (keys.has("arrowright") || keys.has("d")) dx++;
+    if (keys.has("arrowup") || keys.has("w")) dy--;
+    if (keys.has("arrowdown") || keys.has("s")) dy++;
+    if (!dx && !dy) return;
+    const length = Math.hypot(dx, dy);
+    dx = (dx / length) * state.player.speed * dt;
+    dy = (dy / length) * state.player.speed * dt;
+    if (Math.abs(dx) > Math.abs(dy)) state.player.facing = dx < 0 ? "left" : "right";
+    else state.player.facing = dy < 0 ? "up" : "down";
+    tryMove(dx, 0);
+    tryMove(0, dy);
+    state.player.walk += dt * 12;
+  }
+
+  function tryMove(dx, dy) {
+    const player = state.player;
+    const x = player.x + dx;
+    const y = player.y + dy;
+    if (x < 74 || x > 895 || y < 88 || y > 516) return;
+    const solids = levels[state.level].obstacles;
+    for (const obstacle of solids) {
+      const clearance = obstacle.r + player.radius - 3;
+      if (Math.hypot(x - obstacle.x, y - obstacle.y) < clearance) return;
+    }
+    if (state.level === 2) {
+      for (const platform of state.platforms) {
+        const clearanceX = platform.width / 2 + player.radius - 5;
+        if (Math.abs(x - platform.x) < clearanceX && Math.abs(y - platform.y) < 18) return;
+      }
+    }
+    player.x = x;
+    player.y = y;
+  }
+
+  function update(dt) {
+    state.time += dt;
+    if (state.screen !== "playing") return;
+    movePlayer(dt);
