@@ -463,3 +463,78 @@
     ctx.fillStyle = "#69a65f";
     ctx.beginPath();
     ctx.moveTo(85, 230);
+    ctx.bezierCurveTo(110, 150, 224, 120, 335, 128);
+    ctx.bezierCurveTo(463, 83, 574, 123, 687, 108);
+    ctx.bezierCurveTo(795, 94, 875, 170, 886, 268);
+    ctx.bezierCurveTo(912, 363, 837, 445, 734, 465);
+    ctx.bezierCurveTo(620, 498, 518, 463, 411, 482);
+    ctx.bezierCurveTo(294, 510, 173, 468, 105, 407);
+    ctx.bezierCurveTo(62, 360, 57, 286, 85, 230);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = .22;
+    ctx.fillStyle = "#a7cb66";
+    for (let i = 0; i < 24; i++) {
+      const x = 137 + ((i * 103) % 690);
+      const y = 146 + ((i * 71) % 302);
+      ctx.beginPath();
+      ctx.ellipse(x, y, 20 + i % 4 * 3, 5, Math.sin(i) * .4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    drawBeachDetail(75, 299, -.7);
+    drawBeachDetail(860, 224, .3);
+    drawBeachDetail(788, 455, .2);
+    drawBridge(476, 465);
+  }
+
+  function drawBeachDetail(x, y, rotation) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.fillStyle = "rgba(255, 233, 176, .55)";
+    ctx.fillRect(-18, -2, 36, 4);
+    ctx.fillStyle = "rgba(131, 98, 56, .38)";
+    ctx.beginPath(); ctx.arc(-7, 1, 2, 0, Math.PI * 2); ctx.arc(8, -1, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBridge(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-.05);
+    ctx.fillStyle = "rgba(22, 57, 48, .25)";
+    ctx.fillRect(-51, 8, 102, 8);
+    ctx.fillStyle = "#936744";
+    ctx.fillRect(-50, -9, 100, 19);
+    ctx.fillStyle = "#c4935b";
+    for (let i = -4; i <= 4; i++) {
+      ctx.fillRect(i * 11 - 1, -8, 8, 16);
+    }
+    ctx.fillStyle = "#704c38";
+    ctx.fillRect(-52, -13, 104, 3);
+    ctx.fillRect(-52, 10, 104, 3);
+    ctx.restore();
+  }
+
+  function drawDecor() {
+    for (const obstacle of levels[state.level].obstacles) {
+      if (obstacle.type === "tree") drawPalm(obstacle.x, obstacle.y, obstacle.r / 28);
+      else drawRock(obstacle.x, obstacle.y, obstacle.r / 21);
+    }
+    drawShells();
+  }
+
+  function drawPalm(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(26, 61, 43, .23)";
+    ctx.beginPath(); ctx.ellipse(6, 8, 35, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#815839";
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
