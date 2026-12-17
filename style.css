@@ -103,3 +103,41 @@ button { font: inherit; }
   transition: .2s ease;
 }
 .small-button span { margin-left: 4px; font-size: 10px; }
+.restart-button { color: #b4c9bd; }
+
+.game-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  max-height: calc(100vh - 222px);
+  min-height: 330px;
+  border: 1px solid rgba(200, 237, 203, .2);
+  border-radius: 14px;
+  background: #177d88;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .3), 0 0 0 5px rgba(195, 234, 205, .025);
+}
+canvas { display: block; width: 100%; height: 100%; }
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 90px rgba(5, 38, 42, .25);
+}
+.toast {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 10px 17px;
+  transform: translate(-50%, -12px);
+  opacity: 0;
+  border: 1px solid rgba(255, 232, 173, .32);
+  border-radius: 9px;
+  background: rgba(8, 41, 46, .92);
+  color: #fff0c8;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
