@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+  --ink: #e9f1e8;
+  --muted: #9db5ad;
+  --deep: #092b35;
+  --deep-card: #103944;
+  --mint: #b7e5c4;
+  --gold: #f6c46c;
+  --line: rgba(215, 241, 220, .12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(52, 119, 106, .28), transparent 55%),
+    #071f29;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+button { font: inherit; }
+
+.game-shell {
+  width: min(1240px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 20px 0 18px;
+}
+
+.topbar, .topbar-right, .brand, .hud, .hud-actions, .bottom-bar, .control-guide, .control-item {
+  display: flex;
+  align-items: center;
+}
+
+.topbar { justify-content: space-between; height: 40px; margin-bottom: 15px; }
+.brand {
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.brand-mark { color: var(--gold); font-size: 20px; }
+.brand-light { color: #a7c7b9; font-weight: 500; }
+.topbar-right { gap: 18px; }
+.edition, .hud-label, .modal-kicker, .footer-note {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.edition { color: #799a96; }
+.icon-button {
+  width: 34px;
+  height: 34px;
