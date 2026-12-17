@@ -538,3 +538,113 @@
     ctx.strokeStyle = "#815839";
     ctx.lineWidth = 9;
     ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, 1); ctx.quadraticCurveTo(-3, -18, 3, -39); ctx.stroke();
+    ctx.strokeStyle = "#aa7b50";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-2, -13); ctx.lineTo(3, -13); ctx.moveTo(-2, -24); ctx.lineTo(3, -24); ctx.stroke();
+    const topX = 3, topY = -40;
+    const greens = ["#2f7849", "#438b50", "#5a9a54", "#2d6948"];
+    for (let i = 0; i < 7; i++) {
+      const angle = -Math.PI + i * Math.PI / 3;
+      const endX = topX + Math.cos(angle) * 34;
+      const endY = topY + Math.sin(angle) * 24 + 6;
+      ctx.strokeStyle = greens[i % greens.length];
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(topX, topY); ctx.quadraticCurveTo(topX + Math.cos(angle) * 14, topY - 5, endX, endY); ctx.stroke();
+      ctx.strokeStyle = "rgba(171, 209, 99, .45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(topX, topY); ctx.lineTo(endX, endY); ctx.stroke();
+    }
+    ctx.fillStyle = "#8eb54e";
+    ctx.beginPath(); ctx.arc(topX, topY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRock(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(28, 60, 45, .2)";
+    ctx.beginPath(); ctx.ellipse(2, 5, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#817f66";
+    ctx.beginPath();
+    ctx.moveTo(-17, 2); ctx.lineTo(-14, -9); ctx.lineTo(-4, -16); ctx.lineTo(8, -13);
+    ctx.lineTo(17, -4); ctx.lineTo(15, 5); ctx.lineTo(-11, 7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#aaa387";
+    ctx.beginPath(); ctx.moveTo(-14, -8); ctx.lineTo(-4, -15); ctx.lineTo(3, -12); ctx.lineTo(-2, -4); ctx.lineTo(-13, -2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawShells() {
+    const shells = [[103, 368], [202, 454], [861, 352], [754, 474], [351, 150], [580, 467]];
+    for (const [x, y] of shells) {
+      ctx.fillStyle = "#f4d6aa";
+      ctx.beginPath(); ctx.arc(x, y, 3, Math.PI, 0); ctx.lineTo(x + 3, y + 2); ctx.lineTo(x - 3, y + 2); ctx.fill();
+      ctx.strokeStyle = "rgba(150, 110, 74, .6)";
+      ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 1); ctx.stroke();
+    }
+  }
+
+  function drawPlatforms() {
+    for (const p of state.platforms) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.sin(state.time + p.phase) * .035);
+      ctx.fillStyle = "rgba(21, 55, 48, .25)";
+      ctx.beginPath(); ctx.ellipse(0, 9, p.width / 2 + 5, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#956d4a";
+      roundRect(-p.width / 2, -8, p.width, 16, 5); ctx.fill();
+      ctx.fillStyle = "#c39059";
+      for (let x = -p.width / 2 + 10; x < p.width / 2; x += 16) {
+        ctx.fillRect(x, -6, 3, 12);
+      }
+      ctx.strokeStyle = "#e0b276"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-p.width / 2 + 5, -9); ctx.lineTo(p.width / 2 - 5, -9); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawExit() {
+    const exit = getExit();
+    const unlocked = state.clues.length > 0 && state.clues.every((clue) => clue.found);
+    const pulse = (Math.sin(state.time * 3) + 1) * .5;
+    if (state.level === 1) {
+      ctx.save();
+      ctx.fillStyle = "rgba(24, 55, 38, .25)";
+      ctx.beginPath(); ctx.ellipse(exit.x, exit.y + 24, 47, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#646451";
+      ctx.beginPath();
+      ctx.moveTo(exit.x - 39, exit.y + 17); ctx.lineTo(exit.x - 34, exit.y - 14);
+      ctx.lineTo(exit.x - 17, exit.y - 38); ctx.lineTo(exit.x + 12, exit.y - 42);
+      ctx.lineTo(exit.x + 34, exit.y - 21); ctx.lineTo(exit.x + 39, exit.y + 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#293d3b";
+      ctx.beginPath();
+      ctx.moveTo(exit.x - 25, exit.y + 18); ctx.lineTo(exit.x - 21, exit.y - 11);
+      ctx.quadraticCurveTo(exit.x, exit.y - 41, exit.x + 22, exit.y - 12);
+      ctx.lineTo(exit.x + 27, exit.y + 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#4d5545";
+      ctx.beginPath(); ctx.ellipse(exit.x - 24, exit.y - 10, 9, 15, -.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(exit.x + 27, exit.y - 8, 9, 17, .5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = unlocked ? `rgba(255, 214, 126, ${.48 + pulse * .48})` : "rgba(34, 51, 44, .6)";
+      ctx.lineWidth = unlocked ? 3 : 2;
+      ctx.beginPath(); ctx.ellipse(exit.x, exit.y - 3, 34 + pulse * 4, 39 + pulse * 3, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      label(exit.x, exit.y + 38, unlocked ? "CAVE OPEN" : "SEALED CAVE", unlocked ? "#fff0bc" : "#c3c4a4");
+    } else {
+      ctx.save();
+      ctx.fillStyle = "rgba(20, 54, 41, .26)";
+      ctx.beginPath(); ctx.ellipse(exit.x, exit.y + 18, 41, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#755039";
+      roundRect(exit.x - 34, exit.y - 18, 68, 47, 7); ctx.fill();
+      ctx.fillStyle = "#bd8a4c";
+      roundRect(exit.x - 34, exit.y - 22, 68, 17, 7); ctx.fill();
+      ctx.fillStyle = "#d4a660";
+      ctx.fillRect(exit.x - 29, exit.y - 10, 58, 3);
+      ctx.fillStyle = unlocked ? "#f8d681" : "#97713e";
+      roundRect(exit.x - 5, exit.y - 1, 10, 15, 3); ctx.fill();
+      ctx.fillStyle = "#4d4934";
+      ctx.beginPath(); ctx.arc(exit.x, exit.y + 5, 2, 0, Math.PI * 2); ctx.fill();
+      if (unlocked) {
+        ctx.strokeStyle = `rgba(255, 221, 136, ${.45 + pulse * .5})`;
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(exit.x, exit.y, 47 + pulse * 4, 39 + pulse * 4, 0, 0, Math.PI * 2); ctx.stroke();
+      }
