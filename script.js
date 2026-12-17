@@ -118,3 +118,113 @@
     });
   }
 
+  function showInstructions(returnTo = "start") {
+    showModal("instructions", {
+      kicker: "YOUR FIELD GUIDE",
+      title: "HOW TO<br><em>EXPLORE</em>",
+      copy: "<strong>Move</strong> with WASD or the arrow keys. Get close to a glimmering clue and press <strong>E</strong> to collect it. Press <strong>Space</strong> to investigate nearby secrets.<br><br>Find every clue to unlock the cave, then follow the trail to the lost treasure. Level two is timed, so keep moving!",
+      footnote: "Tip: trees and rocks block your path. Find a way around.",
+      buttons: [
+        { label: returnTo === "start" ? "GOT IT" : "RESUME", action: () => {
+          if (returnTo === "playing") hideModal();
+          else showStart();
+        } }
+      ]
+    });
+  }
+
+  function beginGame(keepScore = false) {
+    if (!keepScore) state.score = 0;
+    state.level = 1;
+    state.remaining = 90;
+    state.effects.length = 0;
+    state.particles.length = 0;
+    loadLevel(1);
+    hideModal();
+    if (!state.audio && !state.soundOn) setSound(true);
+    playSound("start");
+  }
+
+  function loadLevel(level) {
+    state.level = level;
+    state.clues = levels[level].clues.map((clue, index) => ({ ...clue, found: false, index }));
+    state.player.x = levels[level].start.x;
+    state.player.y = levels[level].start.y;
+    state.elapsed = 0;
+    state.effects.length = 0;
+    state.particles.length = 0;
+    state.platforms = level === 2 ? [
+      { x: 490, y: 284, baseX: 490, baseY: 284, range: 74, speed: .75, phase: 0, width: 74 },
+      { x: 626, y: 318, baseX: 626, baseY: 318, range: 52, speed: .95, phase: 2.4, width: 62 },
+      { x: 708, y: 348, baseX: 708, baseY: 348, range: 48, speed: .7, phase: 4, width: 58 }
+    ] : [];
+    refreshHud();
+  }
+
+  function refreshHud() {
+    const level = levels[state.level];
+    const found = state.clues.filter((clue) => clue.found).length;
+    hud.level.textContent = `0${state.level} · ${level.name}`;
+    hud.score.textContent = String(state.score).padStart(4, "0");
+    hud.clues.textContent = String(found);
+    hud.total.textContent = String(level.total);
+    hud.objective.textContent = found === level.total ? "Return to the marked location" : level.objective;
+    hud.timerCard.hidden = state.level !== 2;
+    const seconds = Math.max(0, Math.ceil(state.remaining));
+    hud.timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    hud.timerCard.classList.toggle("urgent", state.level === 2 && state.remaining <= 20);
+  }
+
+  let toastTimer;
+  function notify(message) {
+    toast.textContent = message;
+    toast.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+  }
+
+  function getExit() {
+    const exit = levels[state.level].exit;
+    if (state.level === 2) {
+      return { ...exit, x: exit.x, y: exit.y };
+    }
+    return exit;
+  }
+
+  function nearestTarget() {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const clue of state.clues) {
+      if (clue.found) continue;
+      const position = cluePosition(clue);
+      const distance = Math.hypot(position.x - state.player.x, position.y - state.player.y);
+      if (distance < bestDistance) {
+        best = { kind: "clue", item: clue, position, distance };
+        bestDistance = distance;
+      }
+    }
+    const exit = getExit();
+    const exitDistance = Math.hypot(exit.x - state.player.x, exit.y - state.player.y);
+    if (exitDistance < bestDistance) best = { kind: "exit", item: exit, position: exit, distance: exitDistance };
+    return best;
+  }
+
+  function cluePosition(clue) {
+    if (state.level === 2 && clue.index === 3 && state.platforms[2]) {
+      return { x: state.platforms[2].x, y: state.platforms[2].y - 31 };
+    }
+    return { x: clue.x, y: clue.y };
+  }
+
+  function investigate() {
+    const target = nearestTarget();
+    if (!target || target.distance > 76) {
+      notify("Nothing nearby... keep exploring.");
+      return;
+    }
+    if (target.kind === "clue") {
+      notify(target.item.detail);
+      playSound("discover");
+    } else if (state.clues.every((clue) => clue.found)) {
+      notify(state.level === 1 ? "The cave is open. Press E to enter!" : "The chest is unsealed. Press E to claim the treasure!");
+    } else {
