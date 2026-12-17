@@ -648,3 +648,133 @@
         ctx.strokeStyle = `rgba(255, 221, 136, ${.45 + pulse * .5})`;
         ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(exit.x, exit.y, 47 + pulse * 4, 39 + pulse * 4, 0, 0, Math.PI * 2); ctx.stroke();
       }
+      ctx.restore();
+      label(exit.x, exit.y + 42, unlocked ? "TREASURE" : "SEALED CHEST", "#fff0bc");
+    }
+  }
+
+  function drawClues() {
+    for (const clue of state.clues) {
+      if (clue.found) continue;
+      const p = cluePosition(clue);
+      const distance = Math.hypot(p.x - state.player.x, p.y - state.player.y);
+      const visible = distance < 145;
+      const pulse = (Math.sin(state.time * 4 + clue.index) + 1) * .5;
+      if (visible) {
+        ctx.save();
+        ctx.globalAlpha = .25 + pulse * .3;
+        ctx.strokeStyle = "#fff1a8";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 12 + pulse * 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y - 3 + Math.sin(state.time * 2.2 + clue.index) * 2);
+      ctx.fillStyle = "rgba(28, 60, 40, .23)";
+      ctx.beginPath(); ctx.ellipse(0, 8, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      if (clue.name.toLowerCase().includes("shell") || clue.name.toLowerCase().includes("pearl")) {
+        ctx.fillStyle = "#f2ddb0";
+        ctx.beginPath(); ctx.ellipse(0, 0, 8, 6, -.35, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ca9c64"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 4, -.8, 1.5); ctx.stroke();
+      } else if (clue.name.toLowerCase().includes("compass") || clue.name.toLowerCase().includes("token")) {
+        ctx.fillStyle = clue.name.toLowerCase().includes("token") ? "#c9974e" : "#dcb969";
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff0b5"; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(2, 1); ctx.lineTo(-1, 0); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill();
+      } else if (clue.name.toLowerCase().includes("bottle")) {
+        ctx.fillStyle = "#acd3a2"; roundRect(-4, -8, 8, 15, 3); ctx.fill();
+        ctx.fillStyle = "#e6d9a1"; ctx.fillRect(-3, 0, 6, 4);
+      } else {
+        ctx.fillStyle = "#e0c58e";
+        ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(4, -7); ctx.lineTo(7, 4); ctx.lineTo(-4, 6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#a98b5f"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(3, -3); ctx.moveTo(-3, 2); ctx.lineTo(4, 1); ctx.stroke();
+      }
+      if (visible) {
+        ctx.fillStyle = "#fff0c3"; ctx.font = "700 9px 'DM Sans', sans-serif";
+        ctx.textAlign = "center"; ctx.fillText("✦", 0, -12);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPlayer() {
+    const p = state.player;
+    const moving = keys.has("w") || keys.has("a") || keys.has("s") || keys.has("d") ||
+      keys.has("arrowup") || keys.has("arrowdown") || keys.has("arrowleft") || keys.has("arrowright");
+    const bob = moving && state.screen === "playing" ? Math.sin(p.walk) * 2 : 0;
+    ctx.save();
+    ctx.translate(p.x, p.y + bob);
+    ctx.fillStyle = "rgba(22, 55, 41, .28)";
+    ctx.beginPath(); ctx.ellipse(0, 12, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+    if (moving) {
+      ctx.fillStyle = "#75533e";
+      ctx.fillRect(-7, 6, 5, 8 + Math.sin(p.walk) * 1.5);
+      ctx.fillRect(2, 6, 5, 8 - Math.sin(p.walk) * 1.5);
+    } else {
+      ctx.fillStyle = "#75533e"; ctx.fillRect(-6, 6, 4, 7); ctx.fillRect(2, 6, 4, 7);
+    }
+    ctx.fillStyle = "#d9794f";
+    ctx.beginPath(); ctx.ellipse(0, 1, 10, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f0bf88";
+    ctx.beginPath(); ctx.ellipse(0, -9, 8, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ca8751";
+    ctx.beginPath(); ctx.ellipse(0, -14, 11, 4, 0, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-9, -15, 18, 3);
+    ctx.fillStyle = "#4a4435";
+    const eyeOffset = p.facing === "left" ? -3 : p.facing === "right" ? 3 : 0;
+    ctx.beginPath();
+    ctx.arc(eyeOffset - 2.6, -9, 1, 0, Math.PI * 2);
+    ctx.arc(eyeOffset + 2.6, -9, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f4ca79";
+    ctx.fillRect(-2, -1, 4, 5);
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const effect of state.effects) {
+      if (effect.type !== "collect") continue;
+      const progress = 1 - effect.life / effect.maxLife;
+      ctx.globalAlpha = 1 - progress;
+      ctx.strokeStyle = "#ffe4a0";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(effect.x, effect.y, 10 + progress * 35, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawCompass() {
+    ctx.save();
+    ctx.globalAlpha = .75;
+    ctx.fillStyle = "rgba(9, 48, 51, .42)";
+    ctx.beginPath(); ctx.arc(897, 58, 25, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(231, 242, 205, .6)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(897, 58, 19, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#e6d9ae"; ctx.font = "700 8px 'DM Sans', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("N", 897, 47);
+    ctx.fillStyle = "#e8c773";
+    ctx.beginPath(); ctx.moveTo(897, 51); ctx.lineTo(901, 62); ctx.lineTo(897, 59); ctx.lineTo(893, 62); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function label(x, y, text, color) {
+    ctx.save();
+    ctx.font = "700 9px 'DM Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(27, 49, 41, .64)";
+    ctx.fillText(text, x + 1, y + 1);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function roundRect(x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
